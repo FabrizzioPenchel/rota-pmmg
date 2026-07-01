@@ -429,6 +429,7 @@ footer {
 
 .progress-fill {
     height: 100%;
+    width: 0%;
     background: linear-gradient(90deg, #4ade80, #22c55e);
     transition: width 1s ease-in-out;
 }
