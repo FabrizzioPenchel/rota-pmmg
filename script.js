@@ -1,42 +1,65 @@
 // script.js
 document.addEventListener('DOMContentLoaded', () => {
     
-    // --- 1. GESTÃO DE USUÁRIO (LOGIN E SAUDAÇÃO) ---
-    // Tentamos pegar o nome de todas as chaves possíveis
-    const nomeUsuario = localStorage.getItem('usuarioLogado') || localStorage.getItem('usuarioPMMG') || localStorage.getItem('nome');
-    const heroTitle = document.querySelector('.hero h1');
-    const heroSubtitle = document.querySelector('.hero h1 + p');
+    // A conta real é independente dos dados locais dos simulados.
     const login = document.getElementById('btnLogin');
-
-    if (nomeUsuario && heroTitle) {
-        // Blindagem: Garante que o texto mude independente do que está no HTML
-        const nome = document.createElement('span');
-        nome.textContent = `${nomeUsuario}!`;
-        heroTitle.replaceChildren('Bem-vindo de volta, ', nome);
-        
-        if (heroSubtitle) {
-            heroSubtitle.textContent = 'Confira seu desempenho, revise as matérias e acompanhe os próximos concursos.';
-        }
-
-        if (login) {
-            login.id = 'btnLogout';
-            login.textContent = 'Sair';
-            login.href = 'index.html';
-            login.addEventListener('click', (e) => {
-                e.preventDefault();
-                ['usuarioLogado', 'usuarioPMMG', 'nome'].forEach(chave => localStorage.removeItem(chave));
-                window.location.href = 'index.html'; 
-            });
-        }
+    if (login && window.RotaAuth) {
+        const updateAccount = session => {login.textContent = session?.user ? 'Minha conta' : 'Entrar';login.href = 'login.html';};
+        window.RotaAuth.auth.getSession().then(({data,error})=>{if(!error)updateAccount(data.session);}).catch(()=>{});
+        window.RotaAuth.auth.onAuthStateChange((_event,session)=>updateAccount(session));
     }
 
-
     atualizarDesempenho();
+    atualizarPatente();
+    atualizarRevisao();
 });
 
 window.addEventListener('pageshow', evento => {
-    if (evento.persisted) atualizarDesempenho();
+    if (evento.persisted) {
+        atualizarDesempenho();
+        atualizarPatente();
+        atualizarRevisao();
+    }
 });
+
+function atualizarRevisao() {
+    const contagem = document.getElementById('revisao-contagem');
+    if (!contagem) return;
+
+    const pendentes = Revisao.pendentes().length;
+    const proxima = Revisao.proximaData();
+    contagem.textContent = pendentes;
+    document.getElementById('revisao-detalhe').textContent = pendentes ?
+        `${pendentes === 1 ? 'Questão vencida' : 'Questões vencidas'} para revisar hoje.` :
+        proxima ? `Tudo em dia. Próxima revisão em ${Revisao.formatar(proxima)}.` :
+        'Os erros dos simulados voltam aqui na hora certa de revisar.';
+}
+
+function atualizarPatente() {
+    const nome = document.getElementById('patente-nome');
+    if (!nome) return;
+
+    const total = Progresso.xp();
+    const { atual, proxima, faltam, percentual } = Progresso.patente(total);
+    const dias = Progresso.ofensiva();
+    const ultima = Progresso.historico().at(-1);
+
+    nome.textContent = atual.nome;
+    document.getElementById('xp-fill').style.width = `${percentual}%`;
+    document.querySelector('#patente-card .xp-bar').setAttribute('aria-valuenow', percentual);
+    document.getElementById('patente-detalhe').textContent = ultima ?
+        `${total} XP · ${proxima ? `faltam ${faltam} XP para ${proxima.nome}` : 'patente máxima alcançada'} · ofensiva de ${dias} ${dias === 1 ? 'dia' : 'dias'}` :
+        'Faça simulados para ganhar XP e subir de patente.';
+
+    const destino = document.getElementById('guara-home');
+    if (!ultima) {
+        Guara.mostrar(destino, 'pense', { titulo: 'Vamos começar?', texto: 'Faça o primeiro simulado para ganhar XP.' });
+    } else if (Progresso.porcentagem(ultima) >= 70) {
+        Guara.mostrar(destino, 'evolucao');
+    } else {
+        Guara.mostrar(destino, 'foco', { texto: `Vamos revisar ${Progresso.materias[Progresso.revisao(ultima)[0][0]].nome}.` });
+    }
+}
 
 function atualizarDesempenho() {
     const elScore = document.getElementById('last-score');

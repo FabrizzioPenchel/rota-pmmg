@@ -21,6 +21,8 @@
             <li><a href="index.html" aria-current="page">Painel</a></li>
             <li><a href="#materias">Matérias</a></li>
             <li><a href="simulados.html">Simulados</a></li>
+            <li><a href="revisao.html">Revisão</a></li>
+            <li><a href="academia-nuvem.html">Academia beta</a></li>
             <li><a href="concursos.html">Concursos MG</a></li>
             <li class="nav-account"><a href="login.html" id="btnLogin">Entrar</a></li>
         </ul>
@@ -48,7 +50,16 @@
 
     <!-- DASHBOARD -->
     <section class="dashboard" id="desempenho" aria-labelledby="titulo-desempenho">
-        <h2 id="titulo-desempenho">Seu desempenho</h2>
+        <h2 id="titulo-desempenho">Seu desempenho neste navegador</h2><p>Simulados e revisão locais. Para progresso sincronizado, acesse a <a href="academia-nuvem.html">Academia na nuvem</a>.</p>
+        <article class="dash-card patente-card" id="patente-card">
+            <div class="patente-info">
+                <h3>Sua patente</h3>
+                <p class="score-line" id="patente-nome">Candidato</p>
+                <div class="xp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="xp-fill"></i></div>
+                <p id="patente-detalhe">Faça simulados para ganhar XP e subir de patente.</p>
+            </div>
+            <div id="guara-home"></div>
+        </article>
         <div class="dash-grid">
             <article class="dash-card">
                 <h3>Último simulado</h3>
@@ -63,6 +74,28 @@
                 <h4 id="review-heading" hidden>Erros por matéria</h4>
                 <ul id="review-list" class="subject-results" hidden></ul>
             </article>
+            <article class="dash-card" id="revisao-card">
+                <h3>Revisão de hoje</h3>
+                <p class="score-line" id="revisao-contagem">0</p>
+                <p id="revisao-detalhe">Os erros dos simulados voltam aqui na hora certa de revisar.</p>
+                <a href="revisao.html" class="link-estudar">Abrir revisão</a>
+            </article>
+        </div>
+    </section>
+
+    <!-- GUARÁ -->
+    <section class="guara-mentor" id="guara" aria-labelledby="titulo-guara">
+        <img src="assets/guara-hero.webp" alt="Guará, o lobo-guará mascote do Rota PMMG, de braços cruzados e com mochila nas costas" width="300" height="473" loading="lazy">
+        <div>
+            <p class="eyebrow">SEU MENTOR DE ESTUDOS</p>
+            <h2 id="titulo-guara">Conheça o <span>Guará</span></h2>
+            <p>Ele acompanha você na jornada até a aprovação, comentando cada resposta do simulado e celebrando cada patente conquistada.</p>
+            <ul class="guara-pilares">
+                <li><strong>Ensina</strong>Explica o conteúdo de forma clara e objetiva.</li>
+                <li><strong>Orienta</strong>Mostra o que estudar e em qual ordem.</li>
+                <li><strong>Acompanha</strong>Monitora seu progresso e identifica suas dificuldades.</li>
+                <li><strong>Motiva</strong>Celebra suas conquistas e mantém sua disciplina.</li>
+            </ul>
         </div>
     </section>
 
@@ -152,11 +185,16 @@
     </div>
 
     <div class="footer-bottom">
+        <p><a href="privacidade-beta.html">Privacidade e uso da plataforma</a></p>
         <p>&copy; 2026 Desenvolvido por <strong>Fabrizzio Penchel</strong></p>
     </div>
 </footer>
 
 <script src="progresso.js"></script>
+<script src="revisao.js"></script>
+<script src="guara.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="auth-config.js"></script>
 <script src="script.js"></script>
 
 </body>

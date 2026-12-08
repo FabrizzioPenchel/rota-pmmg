@@ -2,13 +2,15 @@
 
 O Rota PMMG é uma plataforma gratuita e independente para quem estuda para concursos públicos em Minas Gerais. O foco de estudo é a Polícia Militar de Minas Gerais, com um guia para acompanhar a Polícia Civil, as guardas municipais e outras carreiras no estado.
 
-[**Abrir o Rota PMMG**](https://fabrizziopenchel.github.io/rota-pmmg/)
+[**Abrir o Rota PMMG**](https://rota-pmmg.pages.dev/)
 
 ## O que você encontra
 
 - **Concursos MG.** Busque por cargo ou órgão, filtre por região, cidade, área e situação e salve os editais de interesse. As fichas mostram os prazos cadastrados e apontam para o edital, o diário oficial ou a banca responsável.
 - **Simulado PMMG.** Responda a oito questões de Português, Matemática, Direito e Inglês com correção imediata.
 - **Painel de desempenho.** Veja a nota mais recente, em quais matérias errou mais e por onde começar a revisão. Após repetir o mesmo conjunto de questões, compare a nota com a tentativa anterior em pontos percentuais.
+- **Revisão espaçada.** Os erros dos simulados voltam para revisão em 1, 3, 7 e 21 dias, até a questão ser dominada. Cada acerto na revisão rende XP.
+- **Guará e patentes.** O mentor Guará comenta cada resposta, e o XP dos simulados e das revisões faz você subir de patente, de Candidato a Subtenente.
 - **Materiais de estudo.** Acesse as videoaulas de Português e Matemática e consulte os PDFs de Constituição Federal e LINDB na seção de Direito.
 
 O catálogo inicial é uma seleção de editais de Belo Horizonte, da Região Metropolitana, do interior e de âmbito estadual. A página mostra a data da última checagem editorial. A situação das inscrições é calculada com base nas datas e nos horários cadastrados. Para confirmar requisitos, horários e retificações, consulte as fontes oficiais indicadas em cada ficha.
@@ -39,3 +41,15 @@ Os dados ficam em [`catalogo-concursos.js`](catalogo-concursos.js). O código de
 ## Créditos
 
 Desenvolvido por [Fabrizzio Penchel](https://github.com/FabrizzioPenchel).
+
+## Academia na nuvem — beta
+
+Este pacote é incremental: sobreponha ao repositório existente, sem excluir os outros arquivos. A página `academia-nuvem.html` usa a URL e a chave publicável do projeto Supabase já criado. Não há chave secreta. O SDK via CDN está fixado na versão 2.120.0. O login antigo, os simulados e a revisão local permanecem separados da Academia; não há migração de XP antigo.
+
+Antes de testar cadastro, configure em Authentication > URL Configuration: Site URL `https://rota-pmmg.pages.dev/`, redirect URL `https://rota-pmmg.pages.dev/academia-nuvem.html` e, para teste local, `http://127.0.0.1:8000/academia-nuvem.html`. Confira confirmação por e-mail e limites de SMTP; o remetente padrão do Supabase pode restringir envios a membros da organização. Para lançamento público, configure SMTP próprio, proteção antiabuso e política de privacidade.
+
+Testar com duas contas: cadastro, confirmação, entrar, acertar a mesma questão duas vezes (+10 e depois +0), errar, conferir data de revisão, sair, entrar em outro navegador, verificar isolamento entre contas. Não publicar antes de testar. Google, recuperação de senha, sincronização dos simulados antigos e IA ainda não implementados.
+
+## Publicação na Cloudflare
+
+Envie os arquivos extraídos deste ZIP à raiz do repositório existente, preferencialmente em uma branch de teste. Não exclua arquivos que não estão no ZIP. Confira o deploy na Cloudflare e abra a página Academia na nuvem. Valide o cadastro e a autorização com duas contas antes de divulgar a versão. O GitHub Pages antigo pode sair do ar se o repositório for tornado privado no plano GitHub Free.
