@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão espaçada | ROTA PMMG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <nav class="container" aria-label="Navegação principal">
+            <a class="logo" href="index.html">ROTA <span>PMMG</span></a>
+            <ul>
+                <li><a href="index.html">Painel</a></li>
+                <li><a href="index.html#materias">Matérias</a></li>
+                <li><a href="simulados.html">Simulados</a></li>
+                <li><a href="revisao.html" aria-current="page">Revisão</a></li>
+                <li><a href="concursos.html">Concursos MG</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="quiz-page">
+            <h1>Revisão espaçada</h1>
+            <div class="card simulado-card">
+                <div id="revisao-area"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="progresso.js"></script>
+    <script src="revisao.js"></script>
+    <script src="guara.js"></script>
+    <script src="questoes.js"></script>
+    <script>
+        const area = document.getElementById('revisao-area');
+        const fila = Revisao.pendentes().filter(item => perguntas.some(q => q.id === item.id));
+        let atual = 0, acertos = 0, respondida = false;
+
+        function vazio() {
+            const proxima = Revisao.proximaData();
+            area.innerHTML = `
+                <div id="guara-slot"></div>
+                <p>${proxima ?
+                    `Nenhuma questão vence hoje. A próxima revisão é em ${Revisao.formatar(proxima)}.` :
+                    'Ainda não há questões para revisar. Os erros dos simulados entram aqui e voltam em intervalos crescentes, até você dominar cada uma.'}</p>
+                <p>Questões dominadas: <strong>${Revisao.dominadas()}</strong></p>
+                <div class="buttons"><a href="simulados.html" class="btn btn-primary">Fazer simulado</a></div>`;
+            Guara.mostrar(document.getElementById('guara-slot'), proxima ? 'evolucao' : 'pense',
+                proxima ? { titulo: 'Tudo em dia!', texto: 'Nada vencendo por hoje.' } : { titulo: 'Vamos começar?', texto: 'Faça um simulado primeiro.' });
+        }
+
+        function mostrar() {
+            const q = perguntas.find(item => item.id === fila[atual].id);
+            respondida = false;
+            area.innerHTML = `
+                <p class="question-meta">${Progresso.materias[q.materia].nome} · Revisão ${atual + 1} de ${fila.length}</p>
+                <div class="pergunta"><h3 tabindex="-1">${q.pergunta}</h3></div>
+                <div class="opcoes">${q.opcoes.map((opcao, i) => `<button class="opcao-btn" data-i="${i}">${opcao}</button>`).join('')}</div>
+                <div id="guara-slot"></div>
+                <p id="feedback" class="quiz-feedback" role="status"></p>
+                <button id="btnProxima" class="btn btn-primary" hidden>${atual === fila.length - 1 ? 'Ver resumo' : 'Próxima questão'}</button>`;
+            Guara.mostrar(document.getElementById('guara-slot'), 'pense');
+            area.querySelector('h3').focus();
+        }
+
+        function responder(indice) {
+            if (respondida) return;
+            respondida = true;
+            const q = perguntas.find(item => item.id === fila[atual].id);
+            const acertou = indice === q.correta;
+            const { dominada, dias } = Revisao.responder(q.id, acertou);
+            if (acertou) acertos++;
+            area.querySelectorAll('.opcao-btn').forEach((botao, i) => {
+                botao.disabled = true;
+                if (i === q.correta) botao.classList.add('correta');
+                else if (i === indice) botao.classList.add('errada');
+            });
+            document.getElementById('feedback').textContent = acertou ?
+                (dominada ? `Resposta correta. Questão dominada: ela saiu da fila (+${Revisao.xpPorAcerto} XP).` :
+                    `Resposta correta (+${Revisao.xpPorAcerto} XP). Volta em ${dias} ${dias === 1 ? 'dia' : 'dias'}.`) :
+                `Resposta incorreta. ${q.explicacao} Ela volta amanhã.`;
+            Guara.mostrar(document.getElementById('guara-slot'), acertou ? 'parabens' : 'foco');
+            const proxima = document.getElementById('btnProxima');
+            proxima.hidden = false;
+            proxima.focus();
+        }
+
+        function resumo() {
+            const bom = acertos / fila.length >= 0.7;
+            area.innerHTML = `
+                <div id="guara-slot"></div>
+                <h2 tabindex="-1">Revisão concluída</h2>
+                <p class="score-line">${acertos} de ${fila.length}</p>
+                <p>Questões dominadas até agora: <strong>${Revisao.dominadas()}</strong></p>
+                <div class="buttons">
+                    <a href="index.html#desempenho" class="btn btn-primary">Ver meu progresso</a>
+                    <a href="simulados.html" class="btn btn-secondary">Fazer simulado</a>
+                </div>`;
+            Guara.mostrar(document.getElementById('guara-slot'), bom ? 'evolucao' : 'foco');
+            area.querySelector('h2').focus();
+        }
+
+        area.addEventListener('click', evento => {
+            const opcao = evento.target.closest('[data-i]');
+            if (opcao) return responder(Number(opcao.dataset.i));
+            if (evento.target.id === 'btnProxima') {
+                atual++;
+                atual < fila.length ? mostrar() : resumo();
+            }
+        });
+
+        fila.length ? mostrar() : vazio();
+    </script>
+
+</body>
+</html>
