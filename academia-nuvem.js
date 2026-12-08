@@ -2,8 +2,7 @@
 (() => {
  const $ = id => document.getElementById(id);
  const status = msg => { $('status').textContent = msg; };
- if (!window.supabase?.createClient) { status('Não foi possível carregar a conexão. Verifique a internet e recarregue.'); return; }
- const db = window.supabase.createClient('https://eiterprcxnuontxvypio.supabase.co','sb_publishable_VSZx6cyRPVfkY8g3-soSGQ_wSvk8L1-');
+ const db=window.RotaAuth; if(!db){status('Conexão indisponível. Tente recarregar.');return;}
  let user=null, lessons=[], questions=[], progress=[], queue=[], index=0, locked=false, busy=false, generation=0;
  const checked = result => {if(result.error) throw result.error; return result.data;};
  const failure = e => status('Não foi possível concluir: '+(e?.message || 'erro inesperado'));
@@ -20,7 +19,6 @@
  $('review').addEventListener('click',()=>{const ids=new Set(dueRows().map(p=>p.question_id));start('Revisão de hoje','Responda sem consultar a teoria para exercitar a memória.',questions.filter(q=>ids.has(q.id)));});
  $('refresh').addEventListener('click',()=>guard(async()=>{await loadProgress();status('Progresso atualizado.');}));
  $('profile-form').addEventListener('submit',e=>{e.preventDefault();guard(async()=>{const name=$('display-name').value.trim();if(!name||!user)return;const existing=checked(await db.from('profiles').select('user_id').eq('user_id',user.id).maybeSingle());if(existing)checked(await db.from('profiles').update({display_name:name}).eq('user_id',user.id));else checked(await db.from('profiles').insert({user_id:user.id,display_name:name}));$('student-title').textContent='Olá, '+name+'!';status('Nome salvo.');});});
- $('auth-form').addEventListener('submit',e=>{e.preventDefault();const mode=e.submitter?.value||'login';guard(async()=>{status('Conectando…');const credentials={email:$('email').value.trim(),password:$('password').value};const data=checked(mode==='signup'?await db.auth.signUp({...credentials,options:{emailRedirectTo:new URL('academia-nuvem.html',location.href).href}}):await db.auth.signInWithPassword(credentials));$('password').value='';if(!data.session){status('Se necessário, confirme o cadastro no e-mail antes de entrar.');return;}await openSession(data.session);});});
  $('logout').addEventListener('click',()=>guard(async()=>{checked(await db.auth.signOut());await openSession(null);status('Sessão encerrada.');}));
  db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){setTimeout(()=>{openSession(null).catch(failure);},0);}else if(event==='SIGNED_IN'&&!user){setTimeout(()=>{if(!user&&!busy)openSession(session).catch(failure);},0);}});
  db.auth.getSession().then(r=>openSession(checked(r).session)).catch(failure);

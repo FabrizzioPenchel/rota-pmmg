@@ -1,35 +1,13 @@
 // script.js
 document.addEventListener('DOMContentLoaded', () => {
     
-    // --- 1. GESTÃO DE USUÁRIO (LOGIN E SAUDAÇÃO) ---
-    // Tentamos pegar o nome de todas as chaves possíveis
-    const nomeUsuario = localStorage.getItem('usuarioLogado') || localStorage.getItem('usuarioPMMG') || localStorage.getItem('nome');
-    const heroTitle = document.querySelector('.hero h1');
-    const heroSubtitle = document.querySelector('.hero h1 + p');
+    // A conta real é independente dos dados locais dos simulados.
     const login = document.getElementById('btnLogin');
-
-    if (nomeUsuario && heroTitle) {
-        // Blindagem: Garante que o texto mude independente do que está no HTML
-        const nome = document.createElement('span');
-        nome.textContent = `${nomeUsuario}!`;
-        heroTitle.replaceChildren('Bem-vindo de volta, ', nome);
-        
-        if (heroSubtitle) {
-            heroSubtitle.textContent = 'Confira seu desempenho, revise as matérias e acompanhe os próximos concursos.';
-        }
-
-        if (login) {
-            login.id = 'btnLogout';
-            login.textContent = 'Sair';
-            login.href = 'index.html';
-            login.addEventListener('click', (e) => {
-                e.preventDefault();
-                ['usuarioLogado', 'usuarioPMMG', 'nome'].forEach(chave => localStorage.removeItem(chave));
-                window.location.href = 'index.html'; 
-            });
-        }
+    if (login && window.RotaAuth) {
+        const updateAccount = session => {login.textContent = session?.user ? 'Minha conta' : 'Entrar';login.href = 'login.html';};
+        window.RotaAuth.auth.getSession().then(({data,error})=>{if(!error)updateAccount(data.session);}).catch(()=>{});
+        window.RotaAuth.auth.onAuthStateChange((_event,session)=>updateAccount(session));
     }
-
 
     atualizarDesempenho();
     atualizarPatente();
